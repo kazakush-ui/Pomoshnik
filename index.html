@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Помощник.бай</title>
+  <script src="https://telegram.org"></script>
+  <style>
+    :root { --green: #16a34a; --green-dark: #15803d; --green-light: #dcfce7; --green-soft: #f0fdf4; --bg: #f3f6f4; --white: #ffffff; --text: #142119; --muted: #64748b; --border: #e2e8f0; --urgent-bg: #fef3c7; --urgent-text: #b45309; }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; padding: 0 0 84px; background: var(--bg); color: var(--text); }
+    .header { background: linear-gradient(135deg, #16a34a 0%, #0d9488 100%); color: var(--white); padding: 14px 16px 18px; border-radius: 0 0 22px 22px; box-shadow: 0 4px 16px rgba(22, 163, 74, 0.22); }
+    .header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .logo { display: flex; align-items: center; gap: 8px; font-size: 20px; font-weight: 800; }
+    .logo-icon { width: 34px; height: 34px; background: var(--white); color: var(--green); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 19px; }
+    .logo span { background: rgba(255,255,255,0.22); padding: 2px 7px; border-radius: 6px; font-size: 13px; }
+    .city-pill { background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.35); color: var(--white); padding: 6px 10px; border-radius: 20px; font-size: 13px; font-weight: 600; outline: none; }
+    .city-pill option { color: #111; background: #fff; }
+    .subtitle { font-size: 13px; opacity: 0.92; margin-bottom: 10px; }
+    .search-box { position: relative; display: flex; align-items: center; }
+    .search-box input { width: 100%; padding: 10px 14px 10px 36px; border-radius: 12px; border: none; background: var(--white); color: var(--text); font-size: 14px; outline: none; }
+    .search-icon { position: absolute; left: 12px; font-size: 15px; color: var(--muted); }
+    .cats-wrap { padding: 12px 12px 4px; }
+    .section-label { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; margin: 0 4px 8px; }
+    .cats-scroll { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: none; }
+    .cats-scroll::-webkit-scrollbar { display: none; }
+    .cat-chip { flex: 0 0 auto; display: flex; align-items: center; gap: 6px; padding: 8px 12px; background: var(--white); border: 1.5px solid var(--border); border-radius: 12px; font-size: 13px; font-weight: 600; color: var(--text); cursor: pointer; }
+    .cat-chip.active { background: var(--green-soft); border-color: var(--green); color: var(--green-dark); }
+    .feed { padding: 6px 12px; }
+    .stats-bar { display: flex; justify-content: space-between; padding: 4px 4px 10px; font-size: 13px; color: var(--muted); }
+    .card { background: var(--white); border-radius: 16px; padding: 14px; margin-bottom: 12px; border: 1px solid rgba(22, 163, 74, 0.08); box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04); }
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 8px; }
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; }
+    .badge-cat { background: var(--green-light); color: var(--green-dark); padding: 4px 9px; border-radius: 8px; font-size: 12px; font-weight: 700; }
+    .badge-urgent { background: var(--urgent-bg); color: var(--urgent-text); padding: 4px 8px; border-radius: 8px; font-size: 11px; font-weight: 700; }
+    .price-tag { background: var(--green-soft); border: 1px solid #bbf7d0; color: var(--green-dark); font-weight: 800; font-size: 14px; padding: 5px 9px; border-radius: 10px; white-space: nowrap; }
+    .card-title { font-size: 16px; font-weight: 700; margin: 0 0 6px; }
+    .card-desc { font-size: 14px; color: #334155; line-height: 1.45; margin-bottom: 12px; white-space: pre-line; }
+    .card-footer { display: flex; justify-content: space-between; align-items: center; padding-top: 10px; border-top: 1px solid #f1f5f9; gap: 10px; }
+    .meta-info { font-size: 12px; color: var(--muted); line-height: 1.4; }
+    .btn-respond { background: var(--green); color: var(--white); border: none; padding: 9px 14px; border-radius: 10px; font-size: 13px; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+    .form-wrap { padding: 12px; }
+    .form-card { background: var(--white); border-radius: 18px; padding: 16px; }
+    .form-title { font-size: 18px; font-weight: 800; margin: 0 0 14px; color: var(--green-dark); }
+    .role-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+    .role-btn { padding: 10px; border-radius: 12px; border: 1.5px solid var(--border); background: var(--white); font-size: 13px; font-weight: 700; color: var(--muted); cursor: pointer; }
+    .role-btn.active { border-color: var(--green); background: var(--green-soft); color: var(--green-dark); }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; color: #334155; }
+    .field input, .field select, .field textarea { width: 100%; padding: 11px 12px; border-radius: 11px; border: 1.5px solid var(--border); background: #f8fafc; color: var(--text); font-size: 14px; outline: none; }
+    .checkbox-row { display: flex; align-items: center; gap: 8px; margin: 12px 0 16px; font-size: 14px; font-weight: 600; color: var(--urgent-text); background: var(--urgent-bg); padding: 10px 12px; border-radius: 11px; }
+    .btn-submit { width: 100%; padding: 13px; border: none; border-radius: 12px; background: linear-gradient(135deg, #16a34a 0%, #15803d 100%); color: var(--white); font-size: 15px; font-weight: 700; cursor: pointer; }
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--white); border-top: 1px solid var(--border); display: grid; grid-template-columns: 1fr 1fr 1fr; padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); z-index: 50; }
+    .nav-item { border: none; background: none; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 4px; color: var(--muted); font-size: 11px; font-weight: 700; cursor: pointer; }
+    .nav-item .icon { font-size: 20px; line-height: 1; }
+    .nav-item.active { color: var(--green); }
+    .nav-item.create-nav .icon { background: var(--green); color: var(--white); width: 34px; height: 26px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+    .hidden { display: none !important; }
+    .empty-state { text-align: center; padding: 36px 16px; color: var(--muted); background: var(--white); border-radius: 16px; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="header-top">
+      <div class="logo"><div class="logo-icon">🤝</div>Помощник<span>.бай</span></div>
+      <select id="city-filter" class="city-pill">
+        <option value="ALL">🇧🇾 Вся Беларусь</option>
+        <option value="Могилёв" selected>📍 Могилёв</option>
+        <option value="Минск">📍 Минск</option>
+        <option value="Гомель">📍 Гомель</option>
+        <option value="Витебск">📍 Витебск</option>
+        <option value="Гродно">📍 Гродно</option>
+        <option value="Брест">📍 Брест</option>
+        <option value="Удалённо">💻 Удалённо</option>
+      </select>
+    </div>
+    <div class="subtitle" id="header-subtitle">Быстрый поиск помощников и подработки рядом</div>
+    <div class="search-box" id="search-container">
+      <span class="search-icon">🔍</span>
+      <input id="search-input" type="text" placeholder="Например: грузчик, уборка, курьер..." />
+    </div>
+  </div>
+  <div id="feed-screen">
+    <div class="cats-wrap">
+      <div class="section-label">Категории услуг</div>
+      <div class="cats-scroll" id="cats-bar"></div>
+    </div>
+    <div class="feed">
+      <div class="stats-bar"><span id="feed-title">Актуальные задания</span><span id="feed-count">Загрузка...</span></div>
+      <div id="cards-list"></div>
+    </div>
+  </div>
+  <div id="create-screen" class="form-wrap hidden">
+    <div class="form-card">
+      <h2 class="form-title">Новое объявление</h2>
+      <div class="role-switch">
+        <button type="button" class="role-btn active" id="role-job">📋 Ищу помощника</button>
+        <button type="button" class="role-btn" id="role-worker">🙋‍♂️ Ищу подработку</button>
+      </div>
+      <div class="field"><label>Категория</label><select id="f-cat"></select></div>
+      <div class="field"><label>Город</label>
+        <select id="f-city">
+          <option value="Могилёв">Могилёв</option><option value="Минск">Минск</option><option value="Гомель">Гомель</option><option value="Витебск">Витебск</option><option value="Гродно">Гродно</option><option value="Брест">Брест</option><option value="Удалённо">Удалённо</option>
+        </select>
+      </div>
+      <div class="field"><label id="lbl-title">Что нужно сделать?</label><input id="f-title" type="text" placeholder="Например: Перенести диван и коробки" maxlength="65" /></div>
+      <div class="field"><label>Бюджет / Оплата (BYN)</label><input id="f-price" type="text" placeholder="Например: 50 BYN или 15 BYN/час" maxlength="35" /></div>
+      <div class="field"><label>Подробности, район, время</label><textarea id="f-desc" rows="3" placeholder="Опишите детали задачи, адрес или свой опыт..." maxlength="400"></textarea></div>
+      <div class="field"><label>Контакт для связи (@username или телефон)</label><input id="f-contact" type="text" placeholder="@username или +375..." maxlength="40" /></div>
+      <label class="checkbox-row"><input type="checkbox" id="f-urgent" /><span>🔥 Срочно / Готов(а) сегодня</span></label>
+      <button type="button" class="btn-submit" id="btn-save">Опубликовать бесплатно</button>
+    </div>
+  </div>
+  <nav class="bottom-nav">
+    <button type="button" class="nav-item active" id="nav-job"><span class="icon">📋</span><span>Задания</span></button>
+    <button type="button" class="nav-item create-nav" id="nav-create"><span class="icon">+</span><span>Разместить</span></button>
+    <button type="button" class="nav-item" id="nav-worker"><span class="icon">👷</span><span>Исполнители</span></button>
+  </nav>
+  <script type="module">
+    import { initializeApp } from "https://gstatic.com";
+    import { getFirestore, collection, addDoc, getDocs, query, orderBy, limit } from "https://gstatic.com";
+
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      tg.ready(); tg.expand();
+      if (tg.setHeaderColor) tg.setHeaderColor('#16a34a');
+      const user = tg.initDataUnsafe?.user;
+      if (user?.username) document.getElementById('f-contact').value = '@' + user.username;
+    }
+
+    const app = initializeApp({
+      apiKey: "AIzaSyCOZl61lYMZDiw6DKYoqIPbyLiXRuLZIsI",
+      authDomain: "https://firebaseapp.com",
+      projectId: "pomoshnik-c71d4",
+      storageBucket: "pomoshnik-c71d4.firebasestorage.app",
+      messagingSenderId: "181076232880",
+      appId: "1:181076232880:web:efe00adc90526c96f14975"
+    });
+    const db = getFirestore(app);
+
+    const CATEGORIES = [
+      { id: 'ALL', name: 'Все', icon: '✨' },
+      { id: 'Грузчики и переезд', name: 'Грузчики', icon: '📦' },
+      { id: 'Мастер на дом', name: 'Мастер на дом', icon: '🛠' },
+      { id: 'Курьеры и доставка', name: 'Курьеры', icon: '🏃' },
+      { id: 'Уборка и клининг', name: 'Уборка', icon: '🧹' },
+      { id: 'Стройка и ремонт', name: 'Ремонт', icon: '🧱' },
+      { id: 'Автопомощь', name: 'Автопомощь', icon: '🚗' },
+      { id: 'Удалённо и IT', name: 'Удалённо', icon: '💻' },
+      { id: 'Помощь по хозяйству', name: 'По хозяйству', icon: '🌿' }
+    ];
+
+    const DEMO_POSTS = [
+      { type: 'job', cat: 'Грузчики и переезд', city: 'Могилёв', title: 'Нужны 2 человека разгрузить газель с мебелью', price: '45 BYN / чел', desc: 'Район проспекта Мира. Работы на 2 часа, есть лифт. Оплата сразу наличными.', contact: '@pomoshnik_by_by_bot', urgent: true, date: 'Сегодня' },
+      { type: 'job', cat: 'Мастер на дом', city: 'Могилёв', title: 'Повесить карниз и собрать шкаф в прихожей', price: '70 BYN', desc: 'Нужен мастер со своим перфоратором и шуруповёртом. Можно вечером после 18:00.', contact: '@pomoshnik_by_by_bot', urgent: false, date: 'Сегодня' },
+      { type: 'worker', cat: 'Курьеры и доставка', city: 'Могилёв', title: 'Пеший курьер / доставка документов и посылок', price: 'от 12 BYN/час', desc: 'Ответственный, знаю все районы города. Готов выйти на подработку в будни вечером и в выходные.', contact: '@pomoshnik_by_by_bot', urgent: true, date: 'В сети' }
+    ];
+
+    let currentTab = 'job', selectedCat = 'ALL', formRole = 'job', posts = [...DEMO_POSTS];
+    const esc = s => String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+
+    function initCategories() {
+      const bar = document.getElementById('cats-bar');
+      bar.innerHTML = CATEGORIES.map(c => `<button type="button" class="cat-chip ${c.id === selectedCat ? 'active' : ''}" data-cat="${esc(c.id)}"><span>${c.icon}</span><span>${c.name}</span></button>`).join('');
+      bar.querySelectorAll('.cat-chip').forEach(btn => { btn.onclick = () => { selectedCat = btn.dataset.cat; initCategories(); render(); }; });
+    }
+
+    document.getElementById('f-cat').innerHTML = CATEGORIES.filter(c => c.id !== 'ALL').map(c => `<option value="${esc(c.id)}">${c.icon} ${esc(c.id)}</option>`).join('');
+
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+      document.getElementById('nav-' + tab).classList.add('active');
+      const isCreate = tab === 'create';
+      document.getElementById('feed-screen').classList.toggle('hidden', isCreate);
+      document.getElementById('create-screen').classList.toggle('hidden', !isCreate);
+      document.getElementById('search-container').classList.toggle('hidden', isCreate);
+      if (isCreate) {
+        document.getElementById('header-subtitle').innerText = 'Разместите задание или анкету за 1 минуту';
+      } else {
+        document.getElementById('header-subtitle').innerText = tab === 'job' ? 'Задания от заказчиков — откликайтесь напрямую' : 'Проверенные помощники и мастера на подработку';
+        document.getElementById('feed-title').innerText = tab === 'job' ? 'Актуальные задания' : 'Анкеты исполнителей';
+        render();
+      }
+    }
+
+    function setRole(role) {
+      formRole = role;
+      document.getElementById('role-job').classList.toggle('active', role === 'job');
+      document.getElementById('role-worker').classList.toggle('active', role === 'worker');
+      document.getElementById('lbl-title').innerText = role === 'job' ? 'Что нужно сделать?' : 'Какую подработку ищете / что умеете?';
+    }
+
+    function render() {
+      if (currentTab === 'create') return;
+      const city = document.getElementById('city-filter').value;
+      const q = document.getElementById('search-input').value.trim().toLowerCase();
+      const filtered = posts.filter(p => p.type === currentTab && (city === 'ALL' || p.city === city) && (selectedCat === 'ALL' || p.cat === selectedCat) && (!q || (p.title && p.title.toLowerCase().includes(q)) || (p.desc && p.desc.toLowerCase().includes(q))));
+      document.getElementById('feed-count').innerText = `${filtered.length} объявл.`;
+      const list = document.getElementById('cards-list');
+      if (!filtered.length) {
+        list.innerHTML = `<div class="empty-state"><div style="font-size:34px;margin-bottom:8px;">🌱</div><div style="font-weight:700;margin-bottom:4px;">Пока здесь пусто</div><div style="font-size:13px;">Нажмите «+ Разместить» внизу, чтобы добавить первое объявление!</div></div>`;
+        return;
+      }
+      list.innerHTML = filtered.map(p => {
+        const contact = (p.contact || '').trim();
+        const href = contact.startsWith('@') ? `https://t.me{contact.slice(1)}` : `tel:${contact.replace(/[^+\d]/g, '')}`;
+        return `<div class="card"><div class="card-top"><div class="badges"><span class="badge-cat">${esc(p.cat || 'Услуги')}</span>${p.urgent ? '<span class="badge-urgent">🔥 Срочно</span>' : ''}</div><div class="price-tag">${esc(p.price)}</div></div><h3 class="card-title">${esc(p.title)}</h3><div class="card-desc">${esc(p.desc)}</div><div class="card-footer"><div class="meta-info">📍 <b>${esc(p.city)}</b><br/>🕒 ${esc(p.date || 'Недавно')}</div><a class="btn-respond" href="${href}" target="_blank">💬 ${currentTab === 'job' ? 'Откликнуться' : 'Предложить работу'}</a></div></div>`;
+      }).join('');
+    }
+
+    async function savePost() {
+      const title = document.getElementById('f-title').value.trim();
+      const price = document.getElementById('f-price').value.trim();
+      const contact = document.getElementById('f-contact').value.trim();
+      if (!title || !price || !contact) { alert("Укажите заголовок, оплату и контакт для связи!"); return; }
+      const btn = document.getElementById('btn-save');
+      btn.disabled = true; btn.innerText = "Публикуем...";
+      const item = { type: formRole, cat: document.getElementById('f-cat').value, city: document.getElementById('f-city').value, title, price, desc: document.getElementById('f-desc').value.trim(), contact, urgent: document.getElementById('f-urgent').checked, date: new Date().toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' }), createdAt: Date.now() };
+      try {
+        await addDoc(collection(db, "posts"), item);
+        posts = [item, ...posts.filter(p => p.contact !== '@pomoshnik_by_by_bot')];
+        document.getElementById('f-title').value = ''; document.getElementById('f-price').value = ''; document.getElementById('f-desc').value = ''; document.getElementById('f-urgent').checked = false;
+        switchTab(formRole);
+      } catch (e) { alert("Ошибка сохранения: " + e.message); }
+      finally { btn.disabled = false; btn.innerText = "Опубликовать бесплатно"; }
+    }
+
+    document.getElementById('city-filter').onchange = render;
+    document.getElementById('search-input').oninput = render;
+    document.getElementById('nav-job').onclick = () => switchTab('job');
+    document.getElementById('nav-create').onclick = () => switchTab('create');
+    document.getElementById('nav-worker').onclick = () => switchTab('worker');
+    document.getElementById('role-job').onclick = () => setRole('job');
+    document.getElementById('role-worker').onclick = () => setRole('worker');
+    document.getElementById('btn-save').onclick = savePost;
+
+    initCategories();
+    render();
+    getDocs(query(collection(db, "posts"), orderBy("createdAt", "desc"), limit(60))).then(snap => {
+      if (!snap.empty) { posts = snap.docs.map(d => d.data()); render(); }
+    }).catch(console.error);
+  </script>
+</body>
+</html>
